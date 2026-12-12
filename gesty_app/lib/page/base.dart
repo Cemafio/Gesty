@@ -32,7 +32,7 @@ class _BaseAppState extends ConsumerState<BaseApp> {
       body: SafeArea(
         child: Stack(
           children: [
-            MiniProfil(name: ref.watch(user_data)!.name.uperFirstChart()  ,email: ref.watch(user_data)!.email, marging: 16,),
+            // MiniProfil(name: ref.watch(user_data)!.name.uperFirstChart()  ,email: ref.watch(user_data)!.email, marging: 16,),
             SizedBox(
               width: MediaQuery.of(context).size.width,
         
