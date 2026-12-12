@@ -26,11 +26,11 @@ class _MenuBarState extends ConsumerState<MyMenuBar> {
       },
       
       child: Container(
-        width: 48,
-        height: 44,
+        width: 50,
+        height: 45,
         decoration: BoxDecoration(
           color: widget.selectedPageName == widget.nameRoute ? colorApp.first : colorApp[2],
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(18),
         ),
         child:  Center(
           child: Icon(widget.icon)

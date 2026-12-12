@@ -5,10 +5,7 @@ import 'package:gesty_app/page/calculate/calculatePage.dart';
 import 'package:gesty_app/page/home/home.dart';
 import 'package:gesty_app/page/money_box/money_box.dart';
 import 'package:gesty_app/providers/app_provider.dart';
-import 'package:gesty_app/utils/extensionString.dart';
 import 'package:gesty_app/widget/contain_icon_bar.dart';
-import 'package:gesty_app/widget/mini_profil.dart';
-
 import 'package:hugeicons/hugeicons.dart';
 
 class BaseApp extends ConsumerStatefulWidget {
@@ -20,85 +17,82 @@ class BaseApp extends ConsumerStatefulWidget {
 
 class _BaseAppState extends ConsumerState<BaseApp> {
   String pageName = 'home';
-  late dynamic wallet;
 
+  static final List<({String name, IconData icon})> _tabs = [
+    (name: 'home', icon: HugeIcons.strokeRoundedHome09),
+    (name: 'money_state', icon: HugeIcons.strokeRoundedAnalytics01),
+    (name: 'money_box', icon: HugeIcons.strokeRoundedPiggyBank),
+    (name: 'calculate', icon: HugeIcons.strokeRoundedCalculate),
+  ];
+
+  Widget _page() {
+    switch (pageName) {
+      case 'home':
+        return HomePage();
+      case 'money_state':
+        return MoneyStatePage();
+      case 'money_box':
+        return MoneyBox();
+      case 'calculate':
+        return CalculatePage();
+      default:
+        return const SizedBox.shrink();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final colorApp = ref.watch(color_theme);
+    final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
 
     return Scaffold(
       backgroundColor: colorApp[1],
       body: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-            // MiniProfil(name: ref.watch(user_data)!.name.uperFirstChart()  ,email: ref.watch(user_data)!.email, marging: 16,),
-            SizedBox(
-              width: MediaQuery.of(context).size.width,
-        
-              child: (pageName == 'home')
-              ? HomePage()
-              : (pageName == 'calculate')
-                ? CalculatePage()
-                : (pageName == 'money_box')
-                  ? MoneyBox()
-                  : (pageName == 'money_state')
-                    ? MoneyStatePage()
-                    : null,
-            ),
-        
-            Positioned(
-              bottom: 10,
-              right: 16,
-              left: 16,
-        
-              child: Container(
-                width: double.infinity,
-                height: 60,
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.transparent,
-                  borderRadius: .circular(6),
+            // La page prend toute la place disponible AU-DESSUS du menu :
+            // plus rien n'est caché derrière la barre.
+            Expanded(child: _page()),
+
+            // Le menu disparaît quand le clavier est ouvert.
+            if (!keyboardOpen)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                child: Container(
+                  width: 240,
+                  height: 60,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: colorApp[2],
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: colorApp[4].withValues(alpha: .12),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: .18),
+                        blurRadius: 14,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < _tabs.length; i++) ...[
+                        // if (i > 0) const SizedBox(width: 0),
+                        MyMenuBar(
+                          nameRoute: _tabs[i].name,
+                          selectedPageName: pageName,
+                          icon: _tabs[i].icon,
+                          onTap: () => setState(() => pageName = _tabs[i].name),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-        
-                child: Row(
-                  mainAxisAlignment: .center,
-                  crossAxisAlignment: .center,
-                  children: [
-                    MyMenuBar(nameRoute: 'home', selectedPageName: pageName, icon: HugeIcons.strokeRoundedHome09,
-                    onTap: (){
-                      setState(() {
-                        pageName = 'home';
-                      });
-                    }),
-                    
-                    const SizedBox(width: 6),
-                    
-                    MyMenuBar(nameRoute: 'money_state', selectedPageName: pageName, icon: HugeIcons.strokeRoundedAnalytics01, onTap: (){
-                      setState(() {
-                        pageName = 'money_state';
-                      });
-                    }),
-        
-                    const SizedBox(width: 6),
-        
-                    MyMenuBar(nameRoute: 'money_box', selectedPageName: pageName, icon: HugeIcons.strokeRoundedPiggyBank, onTap: (){
-                      setState(() {
-                        pageName = 'money_box';
-                      });
-                    }),
-        
-                    const SizedBox(width: 6),
-        
-                    MyMenuBar(nameRoute: 'calculate', selectedPageName: pageName, icon: HugeIcons.strokeRoundedCalculate, onTap: (){
-                      setState(() {
-                        pageName = 'calculate';
-                      });
-                    }),
-                  ],
-                ),
-              )
-            ),
+              ),
           ],
         ),
       ),
